@@ -4,3 +4,7 @@ Debug/
 x64/
 *.user
 ipch/
+*.aps
+*.exe
+*.dll
+*.e5
