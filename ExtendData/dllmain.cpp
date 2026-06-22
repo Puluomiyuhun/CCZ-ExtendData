@@ -1,13 +1,12 @@
 ﻿// dllmain.cpp : 定义 DLL 应用程序的入口点。
-#include "pch.h"
-#include "Var.h"
+#include "framework.h"
+#include "constants.h"
+#include "globals.h"
 #include "tool.h"
 #include "teji.h"
 #include "forge.h"
 #include "operate.h"
 #include "tafang.h"
-//#include "WarLog.h"
-//#include "maibing.h"
 #include <iostream>
 #include <fstream>
 using namespace std;
@@ -17,6 +16,8 @@ extern "C" { int _afxForceUSRDLL; }
 extern "C" { int __afxForceUSRDLL; }
 #endif
 
+// 前向声明
+void DeleteEffectPos(unsigned int per_id, unsigned int pos);
 extern "C" __declspec(dllexport) unsigned short GetPersonMes(unsigned int per_id, unsigned int var_id)
 {
     if (per_id > 1024 || var_id > 100)return 0;
@@ -30,7 +31,7 @@ extern "C" __declspec(dllexport) void SetPersonMes(unsigned int per_id, unsigned
 extern "C" __declspec(dllexport) unsigned char GetPersonEffect(unsigned int per_id, unsigned int effect_id)
 {
     unsigned char result[3] = { 0,0,0 };
-    for (int i = 0; i < effect_max; i++) {
+    for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
         if (person_effect[per_id][i][0] == 0xFF)break;
         if (person_effect[per_id][i][0] == effect_id) {
             result[0] = person_effect[per_id][i][1];
@@ -44,7 +45,7 @@ extern "C" __declspec(dllexport) unsigned char GetPersonEffect(unsigned int per_
 
 extern "C" __declspec(dllexport) int AddPersonEffect(unsigned int per_id, unsigned int effect_id, unsigned int effect_value, unsigned int effect_round)
 {
-    for (int i = 0; i < effect_max; i++) {
+    for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
         if (person_effect[per_id][i][0] == effect_id) {
             if (person_effect[per_id][i][3] < (unsigned char)effect_round) {
                 person_effect[per_id][i][3] = (unsigned char)effect_round;
@@ -53,7 +54,7 @@ extern "C" __declspec(dllexport) int AddPersonEffect(unsigned int per_id, unsign
             else return 0;
         }
     }
-    for (int i = 0; i < effect_max; i++) {
+    for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
         if (person_effect[per_id][i][0] == 0xFF) {
             person_effect[per_id][i][0] = (unsigned char)effect_id;
             person_effect[per_id][i][1] = (unsigned char)effect_value;
@@ -67,18 +68,13 @@ extern "C" __declspec(dllexport) int AddPersonEffect(unsigned int per_id, unsign
 
 extern "C" __declspec(dllexport) void ChangePersonEffect(unsigned int per_id, unsigned int effect_id, unsigned int effect_value)
 {
-    for (int i = 0; i < effect_max; i++) {
+    for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
         if (person_effect[per_id][i][0] == effect_id) {
             person_effect[per_id][i][1] = (unsigned char)effect_value;
             if (effect_value == 0) {
                 person_effect[per_id][i][1] = 0;
                 person_effect[per_id][i][0] = 0xFF;
-                for (int j = i; j < effect_max - 1; j++) {
-                    person_effect[per_id][j][0] = person_effect[per_id][j + 1][0];
-                    person_effect[per_id][j][1] = person_effect[per_id][j + 1][1];
-                    person_effect[per_id][j][2] = person_effect[per_id][j + 1][2];
-                    person_effect[per_id][j][3] = person_effect[per_id][j + 1][3];
-                }
+                DeleteEffectPos(per_id, i);
             }
             break;
         }
@@ -86,7 +82,7 @@ extern "C" __declspec(dllexport) void ChangePersonEffect(unsigned int per_id, un
 }
 
 void DeleteEffectPos(unsigned int per_id, unsigned int pos) {
-    for (int j = pos; j < effect_max - 1; j++) {
+    for (int j = pos; j < EFFECT_SLOT_MAX - 1; j++) {
         person_effect[per_id][j][0] = person_effect[per_id][j + 1][0];
         person_effect[per_id][j][1] = person_effect[per_id][j + 1][1];
         person_effect[per_id][j][2] = person_effect[per_id][j + 1][2];
@@ -98,7 +94,7 @@ void DeleteEffectPos(unsigned int per_id, unsigned int pos) {
 extern "C" __declspec(dllexport) unsigned char GetPersonMeff(unsigned int per_id, unsigned int meff_id)
 {
     unsigned char result = 0;
-    for (int i = 0; i < meff_max; i++) {
+    for (int i = 0; i < MEFF_SLOT_MAX; i++) {
         if (person_meff[per_id][i][0] == meff_id) {
             result = person_meff[per_id][i][1];
             break;
@@ -108,7 +104,7 @@ extern "C" __declspec(dllexport) unsigned char GetPersonMeff(unsigned int per_id
 }
 extern "C" __declspec(dllexport) int AddPersonMeff(unsigned int per_id, unsigned int effect_id, unsigned int effect_times)
 {
-    for (int i = 0; i < meff_max; i++) {
+    for (int i = 0; i < MEFF_SLOT_MAX; i++) {
         if (person_meff[per_id][i][0] == effect_id) {
             if (person_meff[per_id][i][1] < effect_times) {
                 person_meff[per_id][i][1] = effect_times;
@@ -117,7 +113,7 @@ extern "C" __declspec(dllexport) int AddPersonMeff(unsigned int per_id, unsigned
             else return 0;
         }
     }
-    for (int i = 0; i < meff_max; i++) {
+    for (int i = 0; i < MEFF_SLOT_MAX; i++) {
         if (person_meff[per_id][i][0] == 0xFF) {
             person_meff[per_id][i][0] = (unsigned char)effect_id;
             person_meff[per_id][i][1] = (unsigned char)effect_times;
@@ -128,13 +124,13 @@ extern "C" __declspec(dllexport) int AddPersonMeff(unsigned int per_id, unsigned
 }
 extern "C" __declspec(dllexport) void ChangePersonMeff(unsigned int per_id, unsigned int effect_id, unsigned int effect_times)
 {
-    for (int i = 0; i < meff_max; i++) {
+    for (int i = 0; i < MEFF_SLOT_MAX; i++) {
         if (person_meff[per_id][i][0] == effect_id) {
             person_meff[per_id][i][1] = (unsigned char)effect_times;
             if (effect_times == 0) {
                 person_meff[per_id][i][1] = 0;
                 person_meff[per_id][i][0] = 0xFF;
-                for (int j = i; j < meff_max - 1; j++) {
+                for (int j = i; j < MEFF_SLOT_MAX - 1; j++) {
                     person_meff[per_id][j][0] = person_meff[per_id][j + 1][0];
                     person_meff[per_id][j][1] = person_meff[per_id][j + 1][1];
                 }
@@ -148,15 +144,15 @@ extern "C" __declspec(dllexport) void GetRoundChange(unsigned char kind)
 {
     if (kind == 0) {
         /*给每个临时特技的剩余回合数-1*/
-        bool flag[1024];
-        for (int i = 0; i < 1024; i++)flag[i] = false;
-        for (int i = 0; i < 250; i++) {
-            DWORD data_id_addr = 0x4A7B20 + i * 48;
+        bool flag[PERSON_MAX];
+        for (int i = 0; i < PERSON_MAX; i++)flag[i] = false;
+        for (int i = 0; i < UNIT_MAX_COUNT; i++) {
+            DWORD data_id_addr = ADDR_UNIT_BASE + i * UNIT_ENTRY_SIZE;
             WORD data_id;
             ReadProcessMemory(hpro, (LPCVOID)data_id_addr, &data_id, 2, 0);
-            if (data_id == 65535)continue;
+            if (data_id == 0xFFFF)continue;
             if (flag[data_id] == true)continue;
-            for (int j = 0; j < effect_max; j++) {
+            for (int j = 0; j < EFFECT_SLOT_MAX; j++) {
                 if (person_effect[data_id][j][0] == 0xFF)break;
                 if (person_effect[data_id][j][3] != 0xFF) {
                     person_effect[data_id][j][3]--;
@@ -172,10 +168,10 @@ extern "C" __declspec(dllexport) void GetRoundChange(unsigned char kind)
     else if (kind == 1) {
         /*关卡结束，清空所有临时特技。只有3990=1的时候生效*/
         DWORD var_3990;
-        ReadProcessMemory(hpro, (LPCVOID)0x505E58, &var_3990, 4, 0);
+        ReadProcessMemory(hpro, (LPCVOID)ADDR_VAR_3990, &var_3990, 4, 0);
         if (var_3990 == 1) {
-            for (int i = 0; i < 1024; i++) {
-                for (int j = 0; j < effect_max; j++) {
+            for (int i = 0; i < PERSON_MAX; i++) {
+                for (int j = 0; j < EFFECT_SLOT_MAX; j++) {
                     if (person_effect[i][j][0] == 0xFF)break;
                     if (person_effect[i][j][3] != 0xFF) {
                         DeleteEffectPos(i, j);
@@ -185,10 +181,10 @@ extern "C" __declspec(dllexport) void GetRoundChange(unsigned char kind)
             }
         }
         DWORD var_3992;
-        ReadProcessMemory(hpro, (LPCVOID)0x505E60, &var_3992, 4, 0);
+        ReadProcessMemory(hpro, (LPCVOID)ADDR_VAR_3992, &var_3992, 4, 0);
         if (var_3992 == 1) {
-            for (int i = 0; i < 1024; i++) {
-                for (int j = 0; j < meff_max; j++) {
+            for (int i = 0; i < PERSON_MAX; i++) {
+                for (int j = 0; j < MEFF_SLOT_MAX; j++) {
                     if (person_meff[i][j][0] == 0xFF)break;
                     if (person_meff[i][j][1] != 0xFF) {
                         ChangePersonMeff(i, person_meff[i][j][0], 0);
@@ -205,20 +201,20 @@ extern "C" __declspec(dllexport) void GetAttack(unsigned char kind)  //kind = 0 
     //发动攻击的人
     WORD data_id;
     BYTE var_id;
-    if (kind == 0) ReadProcessMemory(hpro, (LPCVOID)0x4927F4, &data_id, 2, 0);
+    if (kind == 0) ReadProcessMemory(hpro, (LPCVOID)(ADDR_COMBAT_DATA + 4), &data_id, 2, 0);
     else {
         /*先判断一下策略有没有成功使用*/
         BYTE success;
-        ReadProcessMemory(hpro, (LPCVOID)0x498048, &success, 1, 0);
+        ReadProcessMemory(hpro, (LPCVOID)(ADDR_STRATEGY_SUCCESS), &success, 1, 0);
         if (success == 0)return;
-        ReadProcessMemory(hpro, (LPCVOID)0x497AF9, &var_id, 1, 0);
-        DWORD data_id_addr = 0x4A7B20 + var_id * 48;
+        ReadProcessMemory(hpro, (LPCVOID)(ADDR_STRATEGY_DATA + 1), &var_id, 1, 0);
+        DWORD data_id_addr = ADDR_UNIT_BASE + var_id * UNIT_ENTRY_SIZE;
         ReadProcessMemory(hpro, (LPCVOID)data_id_addr, &data_id, 2, 0);
 
         /*这里补充一下，发动策略减少次数*/
         BYTE meff_id;
-        ReadProcessMemory(hpro, (LPCVOID)0x497AF8, &meff_id, 1, 0);
-        for (int i = 0; i < meff_max; i++) {
+        ReadProcessMemory(hpro, (LPCVOID)(ADDR_STRATEGY_DATA), &meff_id, 1, 0);
+        for (int i = 0; i < MEFF_SLOT_MAX; i++) {
             if (person_meff[data_id][i][0] == 0xFF)break;
             if (person_meff[data_id][i][0] == meff_id) {
                 if (person_meff[data_id][i][1] != 0xFF) {
@@ -230,7 +226,7 @@ extern "C" __declspec(dllexport) void GetAttack(unsigned char kind)  //kind = 0 
             }
         }
     }
-    for (int i = 0; i < effect_max; i++) {
+    for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
         int effect_id = person_effect[data_id][i][0];
         if (effect_id == 0xFF)break;
         if (person_effect[data_id][i][3] != 0xFF)continue;
@@ -241,13 +237,13 @@ extern "C" __declspec(dllexport) void GetAttack(unsigned char kind)  //kind = 0 
     WORD atk_id = data_id;
 
     //受到攻击的人
-    for (int k = 0; k < 250; k++) {
-        if (kind == 0) ReadProcessMemory(hpro, (LPCVOID)(0x492800 + k), &var_id, 1, 0);
-        else ReadProcessMemory(hpro, (LPCVOID)(0x497B05 + k), &var_id, 1, 0);
+    for (int k = 0; k < UNIT_MAX_COUNT; k++) {
+        if (kind == 0) ReadProcessMemory(hpro, (LPCVOID)(ADDR_COMBAT_DATA + 0x10 + k), &var_id, 1, 0);
+        else ReadProcessMemory(hpro, (LPCVOID)(ADDR_STRATEGY_DATA + 0x0D + k), &var_id, 1, 0);
         if (var_id == 0xFF)break;
-        DWORD data_id_addr = 0x4A7B20 + var_id * 48;
+        DWORD data_id_addr = ADDR_UNIT_BASE + var_id * UNIT_ENTRY_SIZE;
         ReadProcessMemory(hpro, (LPCVOID)data_id_addr, &data_id, 2, 0);
-        for (int i = 0; i < effect_max; i++) {
+        for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
             int effect_id = person_effect[data_id][i][0];
             if (effect_id == 0xFF)break;
             if (person_effect[data_id][i][3] != 0xFF)continue;
@@ -258,11 +254,11 @@ extern "C" __declspec(dllexport) void GetAttack(unsigned char kind)  //kind = 0 
 
         //检测有没有被打死
         DWORD hp_cur;
-        DWORD var_addr = 0x4A7B20 + var_id * 48 + 0x10;
+        DWORD var_addr = ADDR_UNIT_BASE + var_id * UNIT_ENTRY_SIZE + 0x10;
         ReadProcessMemory(hpro, (LPCVOID)var_addr, &hp_cur, 4, 0);
 
         if (hp_cur != 0)continue;
-        for (int i = 0; i < effect_max; i++) {
+        for (int i = 0; i < EFFECT_SLOT_MAX; i++) {
             int effect_id = person_effect[atk_id][i][0];
             if (effect_id == 0xFF)break;
             if (person_effect[atk_id][i][3] != 0xFF)continue;
@@ -277,7 +273,7 @@ typedef void (*ShowMessageFunction)(DWORD a, DWORD b);
 
 void ShowMessage(DWORD a, DWORD b)
 {
-    ShowMessageFunction funcPtr = reinterpret_cast<ShowMessageFunction>(0x42F699);
+    ShowMessageFunction funcPtr = reinterpret_cast<ShowMessageFunction>(ADDR_FN_SHOW_MESSAGE);
     funcPtr(a, b);
 }
 
@@ -286,16 +282,16 @@ extern "C" __declspec(dllexport) int GetBook()
     BYTE item_id, item_kind;
     DWORD war_addr;
     WORD data_id;
-    ReadProcessMemory(hpro, (LPCVOID)0x497750, &item_id, 1, 0);
-    ReadProcessMemory(hpro, (LPCVOID)0x497751, &item_kind, 1, 0);
-    ReadProcessMemory(hpro, (LPCVOID)0x497758, &war_addr, 4, 0);
+    ReadProcessMemory(hpro, (LPCVOID)ADDR_ITEM_USE, &item_id, 1, 0);
+    ReadProcessMemory(hpro, (LPCVOID)(ADDR_ITEM_USE + 1), &item_kind, 1, 0);
+    ReadProcessMemory(hpro, (LPCVOID)(ADDR_ITEM_USE + 8), &war_addr, 4, 0);
     ReadProcessMemory(hpro, (LPCVOID)war_addr, &data_id, 2, 0);
 
     if (item_kind < 0x2C || item_kind > 0x2F)return 1;
 
     WORD value;
-    ReadProcessMemory(hpro, (LPCVOID)(0x49f820 + (item_id + 160) * 25 + 0x15), &value, 2, 0);
-    DWORD goal_addr = 0x41C74D;
+    ReadProcessMemory(hpro, (LPCVOID)(ADDR_ITEM_DATA + (item_id + 160) * 25 + 0x15), &value, 2, 0);
+    DWORD goal_addr = ADDR_FN_CONSUME_ITEM;
     if (item_kind == 0x2C) {
         int res = AddPersonEffect(data_id, value, effect_message[value][1], 255);
         if (res == 0)return 0;
@@ -305,7 +301,7 @@ extern "C" __declspec(dllexport) int GetBook()
             call [goal_addr]
         }
         char str[80] = "已获得永久特技【";
-        strcat(str, reinterpret_cast<char*>(0x4CC600 + value * 0x10));
+        strcat(str, reinterpret_cast<char*>(ADDR_EFFECT_NAME + value * EFFECT_NAME_SIZE));
         strcat(str, "】。");
         ShowMessage(2, (DWORD)str);
     }
@@ -318,7 +314,7 @@ extern "C" __declspec(dllexport) int GetBook()
             call[goal_addr]
         }
         char str[80] = "已获得临时特技【";
-        strcat(str, reinterpret_cast<char*>(0x4CC600 + value * 0x10));
+        strcat(str, reinterpret_cast<char*>(ADDR_EFFECT_NAME + value * EFFECT_NAME_SIZE));
         strcat(str, "】，可持续");
         char tmp[10];
         _itoa(effect_message[value][3], tmp, 10);
@@ -335,7 +331,7 @@ extern "C" __declspec(dllexport) int GetBook()
             call[goal_addr]
         }
         char str[80] = "已学会永久策略【";
-        strcat(str, reinterpret_cast<char*>(0x4A3E77 + value * 0x61));
+        strcat(str, reinterpret_cast<char*>(ADDR_CHAR_FIXED + value * CHAR_FIXED_ENTRY_SIZE));
         strcat(str, "】。");
         ShowMessage(2, (DWORD)str);
     }
@@ -350,7 +346,7 @@ extern "C" __declspec(dllexport) int GetBook()
             call[goal_addr]
         }
         char str[80] = "已学会临时策略【";
-        strcat(str, reinterpret_cast<char*>(0x4A3E77 + value * 0x61));
+        strcat(str, reinterpret_cast<char*>(ADDR_CHAR_FIXED + value * CHAR_FIXED_ENTRY_SIZE));
         strcat(str, "】，可使用");
         char times_str[10];
         _itoa_s(times, times_str, 10);
@@ -363,7 +359,7 @@ extern "C" __declspec(dllexport) int GetBook()
 
 extern "C" __declspec(dllexport) void ChangeDir(unsigned int war_addr) {
     DWORD var_3991;
-    ReadProcessMemory(hpro, (LPCVOID)0x505E5C, &var_3991, 4, 0);
+    ReadProcessMemory(hpro, (LPCVOID)ADDR_VAR_3991, &var_3991, 4, 0);
     if (var_3991 != 1)return;
     int per_x=0, per_y=0;
     int mouse_x=0, mouse_y=0;
@@ -371,8 +367,8 @@ extern "C" __declspec(dllexport) void ChangeDir(unsigned int war_addr) {
     ReadProcessMemory(hpro, (LPCVOID)(war_addr + 6), &per_x, 1, 0);
     ReadProcessMemory(hpro, (LPCVOID)(war_addr + 7), &per_y, 1, 0);
     ReadProcessMemory(hpro, (LPCVOID)(war_addr + 15), &origin_dir, 1, 0);
-    ReadProcessMemory(hpro, (LPCVOID)0x4B4248, &mouse_x, 1, 0);
-    ReadProcessMemory(hpro, (LPCVOID)0x4B4249, &mouse_y, 1, 0);
+    ReadProcessMemory(hpro, (LPCVOID)ADDR_MOUSE_X, &mouse_x, 1, 0);
+    ReadProcessMemory(hpro, (LPCVOID)ADDR_MOUSE_Y, &mouse_y, 1, 0);
     //0上  1右  2下  3左
     if (abs(per_x - mouse_x) >= abs(per_y - mouse_y)) {
         if (mouse_x > per_x) goal_dir = 1;
@@ -400,29 +396,20 @@ extern "C" __declspec(dllexport) void ChangeDir(unsigned int war_addr) {
 }
 
 extern "C" __declspec(dllexport) void CanForge(unsigned int forge_id, unsigned int can_forge) {
-    if (forge_id < 1024)
+    if (forge_id < FORGE_MAX)
         forge[forge_id][60] = can_forge;
     else
     {
-        /*for (int i = 0; i < 256; i++) {
-            if (forge[i][32] == 0)continue;
-            if (forge[i][59] == forge_id - 1024) {
-                forge[i][60] = can_forge;
-            }
-        }*/
         forge_id -= 1024;
         DWORD var_3994;
-        ReadProcessMemory(hpro, (LPCVOID)0x505E68, &var_3994, 4, 0);
+        ReadProcessMemory(hpro, (LPCVOID)ADDR_VAR_3994, &var_3994, 4, 0);
         if (can_forge == 0) {
-            DWORD tmp = (int)(pow(2, forge_id));
-            tmp = ~tmp;
-            var_3994 = (var_3994 & tmp);
+            var_3994 &= ~(1u << forge_id);
         }
         else {
-            DWORD tmp = (int)(pow(2, forge_id));
-            var_3994 = (var_3994 | tmp);
+            var_3994 |= (1u << forge_id);
         }
-        WriteProcessMemory(hpro, (LPVOID)0x505E68, &var_3994, 4, 0);
+        WriteProcessMemory(hpro, (LPVOID)ADDR_VAR_3994, &var_3994, 4, 0);
     }
 }
 
@@ -436,104 +423,55 @@ extern "C" __declspec(dllexport) void ReloadForge() {
         MessageBoxA(h_wnd, "锻造重读入失败", "", MB_OK);
 }
 
-extern "C" __declspec(dllexport) void SaveVar(unsigned int id)
-{
-    char filename[20] = "SV/SV";
+static void BuildSaveFilename(unsigned int id, char* filename, size_t size) {
+    strcpy_s(filename, size, "SV/SV");
     int zero_sum = 0;
     if (id < 10)zero_sum = 2;
     else if (id < 100)zero_sum = 1;
-    for (int i = 0; i < zero_sum; i++)strcat_s(filename, "0");
+    for (int i = 0; i < zero_sum; i++)strcat_s(filename, size, "0");
     char id_str[5];
     _itoa_s(id, id_str, 10);
-    strcat_s(filename, id_str);
-    strcat_s(filename, ".EXS");
+    strcat_s(filename, size, id_str);
+    strcat_s(filename, size, ".EXS");
+}
+
+extern "C" __declspec(dllexport) void SaveVar(unsigned int id)
+{
+    char filename[20];
+    BuildSaveFilename(id, filename, sizeof(filename));
     ofstream file(filename, ios::binary | ios::out | ios::trunc);
     if (file) {
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < mes_max; j++) {
-                file.write(reinterpret_cast<char*>(&person_mes[i][j]), sizeof(unsigned int));
-            }
-        }
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < effect_max; j++) {
-                for (int k = 0; k < 4; k++) {
-                    file.write(reinterpret_cast<char*>(&person_effect[i][j][k]), sizeof(unsigned char));
-                }
-            }
-        }
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < meff_max; j++) {
-                for (int k = 0; k < 2; k++) {
-                    file.write(reinterpret_cast<char*>(&person_meff[i][j][k]), sizeof(unsigned char));
-                }
-            }
-        }
-        for (int i = 0; i < forge_max; i++) {
-            for (int j = 0; j < 64; j++) {
-                file.write(reinterpret_cast<char*>(&forge[i][j]), sizeof(unsigned char));
-            }
-        }
+        file.write(reinterpret_cast<char*>(person_mes), sizeof(person_mes));
+        file.write(reinterpret_cast<char*>(person_effect), sizeof(person_effect));
+        file.write(reinterpret_cast<char*>(person_meff), sizeof(person_meff));
+        file.write(reinterpret_cast<char*>(forge), sizeof(forge));
         file.close();
     }
 }
 extern "C" __declspec(dllexport) void LoadVar(unsigned int id)
 {
-    char filename[20] = "SV/SV";
-    int zero_sum = 0;
-    if (id < 10)zero_sum = 2;
-    else if (id < 100)zero_sum = 1;
-    for (int i = 0; i < zero_sum; i++)strcat_s(filename, "0");
-    char id_str[5];
-    _itoa_s(id, id_str, 10);
-    strcat_s(filename, id_str);
-    strcat_s(filename, ".EXS");
+    char filename[20];
+    BuildSaveFilename(id, filename, sizeof(filename));
     ifstream file(filename, ios::binary);
     if (file) {
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < mes_max; j++) {
-                file.read(reinterpret_cast<char*>(&person_mes[i][j]), sizeof(unsigned int));
-            }
-        }
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < effect_max; j++) {
-                for (int k = 0; k < 4; k++) {
-                    file.read(reinterpret_cast<char*>(&person_effect[i][j][k]), sizeof(unsigned char));
-                }
-            }
-        }
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < meff_max; j++) {
-                for (int k = 0; k < 2; k++) {
-                    file.read(reinterpret_cast<char*>(&person_meff[i][j][k]), sizeof(unsigned char));
-                }
-            }
-        }
-        for (int i = 0; i < forge_max; i++) {
-            for (int j = 0; j < 64; j++) {
-                file.read(reinterpret_cast<char*>(&forge[i][j]), sizeof(unsigned char));
-            }
-        }
+        file.read(reinterpret_cast<char*>(person_mes), sizeof(person_mes));
+        file.read(reinterpret_cast<char*>(person_effect), sizeof(person_effect));
+        file.read(reinterpret_cast<char*>(person_meff), sizeof(person_meff));
+        file.read(reinterpret_cast<char*>(forge), sizeof(forge));
         file.close();
     }
 
     /*取消全屏移动*/
     int content = -2081649835;
-    WriteProcessMemory(hpro, (LPVOID)0x43F74F, &content, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)ADDR_FULLSCREEN_MOVE, &content, 4, 0);
 
     /*取消半身像*/
     DWORD addr;
-    ReadProcessMemory(hpro, (LPCVOID)0x4F020C, &addr, 4, 0);
+    ReadProcessMemory(hpro, (LPCVOID)ADDR_PORTRAIT_FN_PTR, &addr, 4, 0);
     if (addr != 0) {
         __asm { call[addr] }
     }
 }
-
-/*extern "C" __declspec(dllexport) void OpenDialog(DWORD id)
-{
-    if (id == 0) {
-        Maibing();
-    }
-}*/
 
 LRESULT CALLBACK NewWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
@@ -550,7 +488,7 @@ LRESULT CALLBACK NewWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
             case IDM_MENUITEM2:
             {
                 DWORD var_3993;
-                ReadProcessMemory(hpro, (LPCVOID)0x505E64, &var_3993, 4, 0);
+                ReadProcessMemory(hpro, (LPCVOID)ADDR_VAR_3993, &var_3993, 4, 0);
                 if (var_3993 == 0) {
                     /*MessageBoxA(h_wnd, "当前无法进入这里", "打开失败", MB_OK | MB_ICONERROR);
                     break;*/
@@ -584,7 +522,7 @@ DWORD APIENTRY InitThread(LPVOID lpParameter)
 {
     while (true)
     {
-        ReadProcessMemory(hpro, (LPVOID)0x4B2C50, &h_wnd, 4, 0);
+        ReadProcessMemory(hpro, (LPVOID)ADDR_HWND, &h_wnd, 4, 0);
         if (h_wnd != 0) {
             Sleep(500);
             menu = LoadMenuA(h_exe_ins, (LPCSTR)"APPMENU");
@@ -601,7 +539,7 @@ DWORD APIENTRY InitThread(LPVOID lpParameter)
             /*获取游戏路径*/
             int len = 0, flag = -1;
             for (int i = 0; i < 256; i++) {
-                ReadProcessMemory(hpro, (LPVOID)0x4BCCD8, &path[i], 1, 0);
+                ReadProcessMemory(hpro, (LPVOID)(ADDR_GAME_PATH + i), &path[i], 1, 0);
                 if (path[i] == '\0') {
                     len = i;
                     break;
@@ -624,51 +562,30 @@ DWORD APIENTRY InitThread(LPVOID lpParameter)
 
 void InitData()
 {
-    for (int i = 0; i < 1024; i++) {
-        for (int j = 0; j < mes_max; j++) {
-            person_mes[i][j] = 0;
-        }
-        for (int j = 0; j < effect_max; j++) {
-            person_effect[i][j][0] = 0;
-            for (int k = 1; k < 4; k++) {
-                person_effect[i][j][k] = 0;
-            }
-        }
-    }
-    
+    memset(person_mes, 0, sizeof(person_mes));
+    memset(person_effect, 0, sizeof(person_effect));
+
     ifstream file("Effect.e5", ios::binary);
     if (file) {
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < effect_max; j++) {
-                for (int k = 0; k < 4; k++) {
-                    file.read(reinterpret_cast<char*>(&person_effect[i][j][k]), sizeof(unsigned char));
-                }
-            }
-        }
+        file.read(reinterpret_cast<char*>(person_effect), sizeof(person_effect));
         file.close();
     }
 
-    ifstream file4("Effectmsg.e5", ios::binary);;
+    ifstream file4("Effectmsg.e5", ios::binary);
     if (file4) {
-        file4.read(reinterpret_cast<char*>(&effect_message), sizeof(unsigned char) * 2048);
+        file4.read(reinterpret_cast<char*>(effect_message), sizeof(effect_message));
         file4.close();
     }
 
-    ifstream file5("Forge.e5", ios::binary);;
+    ifstream file5("Forge.e5", ios::binary);
     if (file5) {
-        file5.read(reinterpret_cast<char*>(&forge), sizeof(unsigned char) * 65536);
+        file5.read(reinterpret_cast<char*>(forge), sizeof(forge));
         file5.close();
     }
 
     ifstream file6("MeffStudy.e5", ios::binary);
     if (file6) {
-        for (int i = 0; i < 1024; i++) {
-            for (int j = 0; j < meff_max; j++) {
-                for (int k = 0; k < 2; k++) {
-                    file6.read(reinterpret_cast<char*>(&person_meff[i][j][k]), sizeof(unsigned char));
-                }
-            }
-        }
+        file6.read(reinterpret_cast<char*>(person_meff), sizeof(person_meff));
         file6.close();
     }
 
@@ -678,57 +595,49 @@ void InitData()
     DWORD dwCurrentProcessId = GetCurrentProcessId();
     hpro = OpenProcess(PROCESS_CREATE_THREAD | PROCESS_VM_OPERATION | PROCESS_VM_WRITE | PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, FALSE, dwCurrentProcessId);
     DWORD addr = (DWORD)person_mes;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0000, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x00), &addr, 4, 0);
     addr = (DWORD)person_effect;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0004, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x04), &addr, 4, 0);
     addr = (DWORD)GetPersonEffect;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0008, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x08), &addr, 4, 0);
     addr = (DWORD)AddPersonEffect;
-    WriteProcessMemory(hpro, (LPVOID)0x4F000C, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x0C), &addr, 4, 0);
     addr = (DWORD)LoadVar;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0010, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x10), &addr, 4, 0);
     addr = (DWORD)SaveVar;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0014, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x14), &addr, 4, 0);
     addr = (DWORD)ChangePersonEffect;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0018, &addr, 4, 0);
-    //addr = (DWORD)item_data;
-    //WriteProcessMemory(hpro, (LPVOID)0x4F001C, &addr, 4, 0);
-    /*addr = (DWORD)AddPersonEffectTemp;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0020, &addr, 4, 0);*/
-    //addr = (DWORD)item_message;
-    //WriteProcessMemory(hpro, (LPVOID)0x4F0024, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x18), &addr, 4, 0);
     addr = (DWORD)GetRoundChange;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0028, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x28), &addr, 4, 0);
     addr = (DWORD)GetAttack;
-    WriteProcessMemory(hpro, (LPVOID)0x4F002C, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x2C), &addr, 4, 0);
     addr = (DWORD)GetBook;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0030, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x30), &addr, 4, 0);
     addr = (DWORD)person_meff;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0034, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x34), &addr, 4, 0);
     addr = (DWORD)GetPersonMeff;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0038, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x38), &addr, 4, 0);
     addr = (DWORD)AddPersonMeff;
-    WriteProcessMemory(hpro, (LPVOID)0x4F003C, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x3C), &addr, 4, 0);
     addr = (DWORD)ChangePersonMeff;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0040, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x40), &addr, 4, 0);
     addr = (DWORD)ChangeDir;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0044, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x44), &addr, 4, 0);
     addr = (DWORD)forge;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0048, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x48), &addr, 4, 0);
     addr = (DWORD)ForgeDialog;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0050, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x50), &addr, 4, 0);
     addr = (DWORD)CanForge;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0054, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x54), &addr, 4, 0);
     addr = (DWORD)InitTaFang;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0058, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x58), &addr, 4, 0);
     addr = (DWORD)random_path;
-    WriteProcessMemory(hpro, (LPVOID)0x4F005C, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x5C), &addr, 4, 0);
     addr = (DWORD)ReloadForge;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0060, &addr, 4, 0);
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x60), &addr, 4, 0);
     addr = (DWORD)OperateDialog;
-    WriteProcessMemory(hpro, (LPVOID)0x4F0100, &addr, 4, 0);
-
-    //4F1000存行动顺序
+    WriteProcessMemory(hpro, (LPVOID)(ADDR_FUNC_TABLE + 0x100), &addr, 4, 0);
 
     /*载入调色板*/
     for (int i = 0; i < 256; i++) {
