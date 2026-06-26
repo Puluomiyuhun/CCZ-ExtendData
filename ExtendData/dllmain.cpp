@@ -7,6 +7,10 @@
 #include "forge.h"
 #include "operate.h"
 #include "tafang.h"
+#include "duel.h"
+#include "tournament.h"
+#include "blackjack.h"
+#include "relation.h"
 #include <iostream>
 #include <fstream>
 using namespace std;
@@ -498,6 +502,21 @@ LRESULT CALLBACK NewWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
                 forge_operate = true;
                 break;
             }
+            case IDM_DUEL:
+            {
+                TournamentDialog();
+                break;
+            }
+            case IDM_BLACKJACK:
+            {
+                BlackjackDialog();
+                break;
+            }
+            case IDM_RELATION:
+            {
+                RelationDialog();
+                break;
+            }
             default:
                 break;
             }
@@ -529,6 +548,9 @@ DWORD APIENTRY InitThread(LPVOID lpParameter)
             submenu = CreatePopupMenu();
             AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_MENUITEM1, L"特技学习");
             AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_MENUITEM2, L"锻造大商店");
+            AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_DUEL, L"单挑锦标赛");
+            AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_BLACKJACK, L"21点赌场");
+            AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_RELATION, L"关系网");
             AppendMenu(menu, MF_ENABLED | MF_POPUP | MF_STRING, (UINT)submenu, TEXT("扩展系统"));
 
             SetMenu(h_wnd, menu);

@@ -164,6 +164,10 @@
     <ClInclude Include="resource.h" />
     <ClInclude Include="tafang.h" />
     <ClInclude Include="teji.h" />
+    <ClInclude Include="duel.h" />
+    <ClInclude Include="tournament.h" />
+    <ClInclude Include="blackjack.h" />
+    <ClInclude Include="relation.h" />
     <ClInclude Include="tool.h" />
   </ItemGroup>
   <ItemGroup>
@@ -171,6 +175,10 @@
     <ClCompile Include="forge.cpp" />
     <ClCompile Include="globals.cpp" />
     <ClCompile Include="operate.cpp" />
+    <ClCompile Include="duel.cpp" />
+    <ClCompile Include="tournament.cpp" />
+    <ClCompile Include="blackjack.cpp" />
+    <ClCompile Include="relation.cpp" />
     <ClCompile Include="tafang.cpp" />
     <ClCompile Include="teji.cpp" />
     <ClCompile Include="tool.cpp" />

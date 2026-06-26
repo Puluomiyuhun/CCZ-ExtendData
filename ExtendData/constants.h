@@ -41,7 +41,10 @@
 #define ADDR_EFFECT_NAME        0x4CC600
 #define EFFECT_NAME_SIZE        0x10
 
-// 角色固定数据: 每角色 0x61 字节
+// 0x4A3E77/0x61: dllmain 用作【策略名字符串表】索引(name = 0x4A3E77 + 策略号*0x61)。
+// ⚠️ 注意: 此地址曾被误标为"角色数据基址", 那是错误的——
+//    角色数据请用 ADDR_CHAR_DYN_PTR([0x4CEA00], 0x48字节/角色)。
+//    角色名在 char+0x08(GBK,≤8字节); 五围在 char+0x21 起单字节(武统智敏运)。
 #define ADDR_CHAR_FIXED         0x4A3E77
 #define CHAR_FIXED_ENTRY_SIZE   0x61
 
@@ -106,3 +109,7 @@
 #define IDM_MENUITEM2           0x2002
 #define IDM_MENUITEM3           0x2003
 #define IDM_MENUITEM4           0x2004
+#define IDM_RENDER_HOOK         0x2005
+#define IDM_DUEL                0x2006
+#define IDM_BLACKJACK           0x2007
+#define IDM_RELATION            0x2008
