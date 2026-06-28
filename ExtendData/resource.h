@@ -1,8 +1,9 @@
 //{{NO_DEPENDENCIES}}
-// Microsoft Visual C++ Éú³ÉµÄ°üº¬ÎÄ¼þ¡£
-// ¹© ExtendData.rc Ê¹ÓÃ
+// Microsoft Visual C++ ï¿½ï¿½ï¿½ÉµÄ°ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½
+// ï¿½ï¿½ ExtendData.rc Ê¹ï¿½ï¿½
 //
 #define IDD_MAIBING1                    5
+#define IDB_BITMAP1                     103
 #define IDD_WARLOG                      106
 #define IDD_TEJI                        107
 #define IDD_FORGE                       108

@@ -36,3 +36,11 @@ bool suqing = false;
 ULONG_PTR gdiplusToken = 0;
 int pattern_kind = 0;
 HBITMAP hbmp_pattern = NULL;
+
+// 买兵系统
+HBITMAP g_bg_bmp = NULL;
+HWND maibing_wnd = NULL;
+int bingzhong[30] = {0};
+bool jiesuo[30] = {false};
+int bingzhong_cost[30] = {0};
+int selected_bingzhong = 0;

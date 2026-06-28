@@ -38,3 +38,11 @@ extern bool suqing;
 extern ULONG_PTR gdiplusToken;
 extern int pattern_kind;
 extern HBITMAP hbmp_pattern;
+
+// 买兵系统
+extern HBITMAP g_bg_bmp;
+extern HWND maibing_wnd;
+extern int bingzhong[30];
+extern bool jiesuo[30];
+extern int bingzhong_cost[30];
+extern int selected_bingzhong;

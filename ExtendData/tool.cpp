@@ -250,3 +250,49 @@ void AddEffectEXP(unsigned int per_id, unsigned int effect_index, unsigned int e
 	}
 	person_effect[per_id][effect_index][2] = exp_cur;
 }
+
+// ============================================================
+// 买兵系统辅助函数
+// ============================================================
+
+void loadTSB()
+{
+	// 加载调色板（如果需要的话）
+	// 调色板已经在InitData中加载，这里可以为空或做其他初始化
+}
+
+int loadBZS(int bingzhong_id)
+{
+	// 根据兵种ID返回对应的图像索引
+	// 这里返回一个简单的映射，实际应该从配置文件读取
+	if (bingzhong_id >= 0 && bingzhong_id < 30) {
+		return bingzhong_id;  // 简单映射：兵种ID对应图像ID
+	}
+	return 0;
+}
+
+void loadS(std::ifstream& in, HDC hdc, int bzs, int mode, int flag, int x, int y, int param, bool unlocked)
+{
+	// 绘制兵种图标
+	// mode: 绘制模式
+	// flag: 状态标志（4=正常高亮, 8=锁定灰暗）
+	// x, y: 绘制坐标
+
+	if (!unlocked) {
+		// 未解锁时绘制灰色矩形
+		HBRUSH grayBrush = CreateSolidBrush(RGB(80, 80, 80));
+		RECT rect = {x, y, x + 48, y + 48};
+		FillRect(hdc, &rect, grayBrush);
+		DeleteObject(grayBrush);
+		return;
+	}
+
+	// 从.e5文件读取兵种图像并绘制
+	// 这里简化处理：绘制一个占位矩形
+	HBRUSH colorBrush = (flag == 4) ? CreateSolidBrush(RGB(150, 150, 200)) : CreateSolidBrush(RGB(100, 100, 100));
+	RECT rect = {x, y, x + 48, y + 48};
+	FillRect(hdc, &rect, colorBrush);
+	DeleteObject(colorBrush);
+
+	// TODO: 实际应该从.e5文件读取图像数据并使用LoadMyImage渲染
+}

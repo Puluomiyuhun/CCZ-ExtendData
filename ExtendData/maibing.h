@@ -1,5 +1,7 @@
 #pragma once
-#include "Var.h"
+#include "constants.h"
+#include "globals.h"
+#include "framework.h"
 #include "tool.h"
 #include "resource.h"
 #include <stdlib.h>

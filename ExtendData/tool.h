@@ -4,6 +4,7 @@
 #include "constants.h"
 #include "globals.h"
 #include <gdiplus.h>
+#include <fstream>
 
 // ============================================================
 // 工具函数声明
@@ -31,3 +32,8 @@ void ConvertToGrayscale(Gdiplus::Bitmap* bmp);
 // 特技经验和升级
 void EffectLevelUp(unsigned int per_id, unsigned int effect_index);
 void AddEffectEXP(unsigned int per_id, unsigned int effect_index, unsigned int exp);
+
+// 买兵系统辅助函数
+void loadTSB();
+int loadBZS(int bingzhong_id);
+void loadS(std::ifstream& in, HDC hdc, int bzs, int mode, int flag, int x, int y, int param, bool unlocked);

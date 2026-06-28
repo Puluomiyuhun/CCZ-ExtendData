@@ -11,6 +11,7 @@
 #include "tournament.h"
 #include "blackjack.h"
 #include "relation.h"
+#include "citymap.h"
 #include <iostream>
 #include <fstream>
 using namespace std;
@@ -517,6 +518,11 @@ LRESULT CALLBACK NewWndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lPara
                 RelationDialog();
                 break;
             }
+            case IDM_CITYMAP:
+            {
+                WorldMapDialog();
+                break;
+            }
             default:
                 break;
             }
@@ -551,6 +557,7 @@ DWORD APIENTRY InitThread(LPVOID lpParameter)
             AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_DUEL, L"单挑锦标赛");
             AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_BLACKJACK, L"21点赌场");
             AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_RELATION, L"关系网");
+            AppendMenu(submenu, MF_STRING | MF_ENABLED, IDM_CITYMAP, L"大地图");
             AppendMenu(menu, MF_ENABLED | MF_POPUP | MF_STRING, (UINT)submenu, TEXT("扩展系统"));
 
             SetMenu(h_wnd, menu);

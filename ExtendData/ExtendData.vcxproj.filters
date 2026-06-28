@@ -21,9 +21,6 @@
     <ClInclude Include="pch.h">
       <Filter>头文件</Filter>
     </ClInclude>
-    <ClInclude Include="Var.h">
-      <Filter>头文件</Filter>
-    </ClInclude>
     <ClInclude Include="resource.h">
       <Filter>头文件</Filter>
     </ClInclude>
@@ -42,12 +39,63 @@
     <ClInclude Include="tafang.h">
       <Filter>头文件</Filter>
     </ClInclude>
+    <ClInclude Include="constants.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="globals.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="duel.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="tournament.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="blackjack.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="relation.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="citymap.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
     <ClCompile Include="pch.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="forge.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="globals.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="operate.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="duel.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="tournament.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="blackjack.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="relation.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="tafang.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="teji.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="tool.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
   </ItemGroup>

@@ -113,3 +113,4 @@
 #define IDM_DUEL                0x2006
 #define IDM_BLACKJACK           0x2007
 #define IDM_RELATION            0x2008
+#define IDM_CITYMAP             0x2009
